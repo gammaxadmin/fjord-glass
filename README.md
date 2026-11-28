@@ -42,7 +42,7 @@ and registers it to start at sign-in. It applies the overlay when Telegram is op
 Press **Win + R** and run:
 
 ```
-%LOCALAPPDATA%\TelegramFjordGlass\TelegramFjordGlass.exe --disable
+"%LOCALAPPDATA%\TelegramFjordGlass\TelegramFjordGlass.exe" --disable
 ```
 
 This stops the helper, restores Telegram's normal window and removes the auto-start entry.

@@ -808,7 +808,8 @@ internal static class Program
 			}
 			using (Bitmap stripBmp = TitleBand.Render(new Size(980, 640), l, null))
 			{
-				if (stripBmp.Height != 30 || stripBmp.GetPixel(200, 15).A != 255) throw new Exception("Title strip missing.");
+				// The title band also covers Telegram's first client row.
+				if (stripBmp.Height != l.Top + 1 || stripBmp.GetPixel(200, l.Top).A != 255) throw new Exception("Title strip missing.");
 				list.Add("Unified title strip: passed");
 			}
 			File.WriteAllLines(path, list);
@@ -2034,7 +2035,7 @@ internal static class GlassInstall
 		if (quiet) return;
 		string shown = string.Join(Environment.NewLine, notes);
 		if (shown.Length > 1500) shown = shown.Substring(0, 1500);
-		MessageBox.Show("Telegram Fjord Glass did not start properly. Send a screenshot of this to Claude.\n\n" + shown, "Telegram Fjord Glass", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+		MessageBox.Show("Telegram Fjord Glass did not start properly. Review the diagnostic details before sharing them in a bug report.\n\n" + shown, "Telegram Fjord Glass", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 	}
 
 	internal static int Switch(bool enable)
