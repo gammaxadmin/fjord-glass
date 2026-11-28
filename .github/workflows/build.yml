@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build
+        shell: cmd
+        run: call build.cmd
+
+      - name: Test rendering
+        shell: pwsh
+        run: |
+          $test = Start-Process -FilePath (Resolve-Path 'dist/TelegramFjordGlass-Setup.exe').Path -ArgumentList '--self-test', 'dist\self-test.txt' -Wait -PassThru
+          Get-Content -LiteralPath 'dist/self-test.txt'
+          exit $test.ExitCode
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelegramFjordGlass-Setup
+          path: dist/TelegramFjordGlass-Setup.exe
+          if-no-files-found: error
+
+  attach-installer:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TelegramFjordGlass-Setup
+          path: dist
+
+      - name: Attach installer if missing
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $assets = gh release view --json assets --jq '.assets[].name' -- $env:RELEASE_TAG
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($assets -contains 'TelegramFjordGlass-Setup.exe') { exit 0 }
+          gh release upload -- $env:RELEASE_TAG dist/TelegramFjordGlass-Setup.exe
